@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fast Start 2027</title>
+<!-- Anton (títulos): Google Fonts. Se a rede bloquear, cai para Impact/Barlow. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
+<style>
+/* Barlow: arquivos locais (licença em fontes/OFL.txt) */
+@font-face{font-family:Barlow;font-style:normal;font-weight:400;font-display:swap;src:url(fontes/barlow-400.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-style:normal;font-weight:600;font-display:swap;src:url(fontes/barlow-600.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-style:normal;font-weight:700;font-display:swap;src:url(fontes/barlow-700.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-style:italic;font-weight:800;font-display:swap;src:url(fontes/barlow-800-italic.woff2) format('woff2')}
+
+:root{
+  --vermelho:#F40009; --vermelho2:#E4002B; --ouro:#ffc84a; --txt:#ffffff; --sec:#b9bcc4; --apagado:#8e939f;
+  --cab:#e4e6ea; --linha:rgba(255,255,255,.08); --painel:rgba(14,12,16,.88);
+  --ok:#7dffa0; --ruim:#ffb3bd;
+  --titulo:Anton,Impact,'Barlow',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#050a1c url(img/fundo.jpg) top center/cover no-repeat fixed;font-family:Barlow,system-ui,sans-serif;color:var(--txt);
+  overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+button:disabled{cursor:default;opacity:.35}
+:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+
+/* Tela desenhada em 1920 px de largura (como o mockup); em outras larguras, app.js ajusta o zoom (--z). */
+.app{width:1920px;height:calc(100vh / var(--z,1));zoom:var(--z,1);display:flex;flex-direction:column;padding:8px 14px;gap:8px}
+
+/* ---------- topo ---------- */
+.topo{display:flex;align-items:center;justify-content:space-between}
+.topo .lado{width:360px;display:flex}
+.topo .lado.dir{justify-content:flex-end}
+.caixa{background:rgba(3,8,24,.86);border-radius:12px}
+.logos{display:flex;align-items:center;gap:16px;padding:6px 16px}
+.logos img:first-child{height:48px}.logos img:last-child{height:56px}
+.emblema{height:112px}
+.corte{text-align:right;font-size:13px;line-height:1.5;padding:6px 14px}
+.corte .aviso{color:var(--ouro);font-weight:700}
+
+/* ---------- abas e canal ---------- */
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.abas{display:flex;gap:6px}
+.abas button{height:34px;padding:0 18px;border-radius:6px;font-weight:700;font-size:14px;background:rgba(255,255,255,.08)}
+.abas button[aria-selected=true]{background:var(--vermelho)}
+.chaves{display:flex;gap:4px;border:1px solid var(--ouro);border-radius:8px;padding:3px}
+.chaves button{height:28px;padding:0 16px;border-radius:6px;font-weight:700;background:transparent}
+.chaves button[aria-pressed=true]{background:var(--ouro);color:#1a1100}
+.chaves button.semcanal[aria-pressed=false]{color:var(--sec)}
+
+.quadro{flex:1;min-height:0;background:var(--painel);border:1.5px solid rgba(228,0,43,.55);border-radius:16px;padding:10px 12px;
+  overflow:hidden;display:flex;flex-direction:column;gap:8px}
+.rodape{font-size:12px;color:var(--sec);display:flex;gap:14px;align-items:center}
+.rodape b{color:#fff}
+.rodape button{background:rgba(255,200,74,.14);color:var(--ouro);border-radius:5px;padding:2px 10px;font-weight:700;font-size:12px}
+
+/* ---------- tabela principal ---------- */
+.tabwrap{flex:1;min-height:0;overflow:hidden}
+table.t{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:10.5px;font-variant-numeric:tabular-nums;font-weight:700}
+table.t th{padding:4px 2px;text-align:center;font-weight:600;color:var(--cab);background:rgba(255,255,255,.04);border-bottom:2px solid rgba(255,255,255,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.t th.bloco{font-weight:800;font-style:italic;font-size:15px;text-transform:uppercase;padding:4px 0;border-bottom:0;color:#fff}
+table.t th.vazio{background:transparent;border-bottom:0}
+table.t td{padding:0 2px;height:var(--alt,30px);text-align:center;border-bottom:1px solid var(--linha);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.t .esq{text-align:left;padding-left:8px}
+table.t .sep{border-left:2px solid rgba(255,255,255,.22)}
+table.t td.uni{text-align:left;padding-left:6px;line-height:1.15}
+.uni .pos{display:inline-block;width:22px;color:var(--sec);font-weight:700}
+.uni .id{font-weight:700;font-size:13px}
+.uni .sub{font-size:9px;color:var(--sec);font-weight:600;margin-left:3px}
+.uni .nome{display:block;font-size:9.5px;color:var(--sec);font-weight:600;padding-left:22px;overflow:hidden;text-overflow:ellipsis}
+tr.premia td{background:rgba(34,177,76,.10)}
+tr.fora td{color:var(--apagado)}
+tr.total td{background:rgba(29,123,255,.12);border-top:2px solid rgba(255,255,255,.3);font-size:9.5px;letter-spacing:-.2px}
+.pct{display:inline-block;border-radius:4px;padding:1px 4px}
+.pts{display:inline-block;min-width:18px;border-radius:5px;padding:1px 4px;font-size:10.5px}
+.p0 .pct,.pct.p0{background:rgba(154,160,173,.16);color:#cfd3db}
+.pct.p2{background:rgba(194,40,64,.28);color:#ffc2cc}
+.pct.p3{background:rgba(255,200,74,.20);color:#ffdf9e}
+.pct.p5{background:rgba(29,123,255,.30);color:#bcd9ff}
+.pts.p0{background:#2a2d36;color:#d5d8df}.pts.p2{background:#8a0f22;color:#ffd0d8}.pts.p3{background:#ffc84a;color:#3a2800}.pts.p5{background:#1d7bff;color:#fff}
+.neg{color:var(--ruim)}.pos{color:var(--ok)}
+/* Dif positiva: verde mais claro, para não confundir com o Hoje acima da M. dia */
+.difpos{color:#d2ffe0}
+.cinza{color:var(--apagado);font-weight:600}
+.status{display:inline-block;border-radius:5px;padding:2px 6px;font-size:10px;font-weight:700;line-height:1.2}
+.st-bateu{background:#0d5a24;color:#c4ffd3}
+.st-fora{background:#4a3500;color:#ffe29a}
+.st-falta{background:rgba(194,40,64,.30);color:#ffc2cc}
+.st-nada{color:var(--apagado)}
+.bonus{display:block;font-size:9px;color:var(--ouro);font-weight:700}
+/* % de Refri em destaque (gatilho de volume e desempate) */
+table.t th.refri{background:rgba(255,200,74,.22);color:var(--ouro);font-weight:800;border-left:2px solid var(--ouro);border-right:2px solid var(--ouro)}
+table.t td.refri{font-size:13.5px;font-weight:800;background:rgba(255,200,74,.08);border-left:2px solid var(--ouro);border-right:2px solid var(--ouro)}
+tr.total td.refri{font-size:12px}
+
+/* ---------- paginação ---------- */
+.pag{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--cab)}
+.pag .bts{display:flex;gap:6px}
+.pag button{min-width:34px;height:30px;border-radius:6px;background:rgba(255,255,255,.07);color:#e4e6ea;font-weight:700;padding:0 8px}
+.pag button[aria-current=page]{background:var(--vermelho2);color:#fff}
+
+/* ---------- ranking ---------- */
+.rank{flex:1;min-height:0;display:grid;grid-template-columns:1.9fr 1fr 1fr;gap:14px}
+.painel{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;min-height:0;background:rgba(255,255,255,.02)}
+.painel h2{font-family:var(--titulo);font-weight:400;font-size:24px;letter-spacing:.3px;text-transform:uppercase;font-style:italic;white-space:nowrap}
+.mesesrk{display:flex;gap:4px;margin:0 auto 2px 14px}
+.mesesrk button{height:24px;padding:0 10px;border-radius:5px;font-weight:700;font-size:12px;background:transparent;border:1px solid var(--ouro)}
+.mesesrk button[aria-pressed=true]{background:var(--ouro);color:#1a1100}
+.painel .cab{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--vermelho2);padding-bottom:6px;margin-bottom:10px}
+.painel .regra{text-align:right;font-size:11px;color:var(--sec);font-weight:600;line-height:1.4}
+.painel .regra b{color:var(--ouro)}
+.podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;margin-bottom:10px}
+.degrau{border-radius:12px;border:2px solid var(--cor);border-bottom-width:0;text-align:center;padding:8px 4px 6px;background:var(--fundo)}
+.degrau .lug{font-family:var(--titulo);font-size:20px;color:var(--cor);line-height:1}
+.degrau .id{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.degrau .nm{font-size:10.5px;color:var(--sec);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.degrau .pp{font-family:var(--titulo);font-size:32px;line-height:1.1}
+.degrau .pp small{font-size:14px;color:var(--ouro);margin-left:3px}
+.degrau .rf{font-size:11px;font-weight:700;color:var(--cab)}
+.degrau.inelegivel{--fundo:rgba(255,255,255,.04)!important}
+.degrau.inelegivel .id,.degrau.inelegivel .pp{color:var(--apagado)}
+.listas{flex:1;min-height:0;display:grid;gap:14px}
+table.r{width:100%;border-collapse:collapse;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+table.r th{font-size:11px;color:var(--sec);font-weight:600;text-align:left;padding:2px 4px}
+table.r td{padding:0 4px;height:var(--altr,23px);border-bottom:1px solid rgba(255,255,255,.07);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.r td.n,table.r th.n{text-align:right}
+table.r td.c,table.r th.c{text-align:center}
+table.r tr.premia td{background:rgba(34,177,76,.16)}
+table.r tr.fora td{color:var(--apagado)}
+table.r tr.corte td{border-bottom:2px solid var(--ouro)}
+table.r .nm{color:var(--sec);font-weight:600;font-size:10.5px}
+.painel .nav{display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:12px;font-weight:700;margin-top:6px}
+.painel .nav button{width:30px;height:26px;border-radius:6px;background:rgba(255,255,255,.07)}
+
+/* ---------- detalhe ---------- */
+.ferr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ferr .grupo{display:flex;gap:6px;margin-right:12px}
+.ferr button.op{height:32px;padding:0 14px;border-radius:6px;background:rgba(255,255,255,.07);font-weight:700;font-size:13px;border:1px solid rgba(255,255,255,.12)}
+.ferr button.op[aria-pressed=true]{background:var(--vermelho2);border-color:var(--vermelho2)}
+.ferr .exp{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:12px;color:var(--sec)}
+.ferr .exp button{height:32px;padding:0 16px;border-radius:6px;background:#0d6b2c;font-weight:700;font-size:13px}
+table.d th.bloco{font-size:12px;font-style:normal}
+.mesbt{height:32px;padding:0 14px;border-radius:6px;font-weight:700;font-size:13px;background:transparent;border:1px solid var(--ouro)!important}
+.mesbt[aria-pressed=true]{background:var(--ouro);color:#1a1100}
+
+/* ---------- regras ---------- */
+.regras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-content:start;overflow:auto}
+.regras section{border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:14px 18px;background:rgba(255,255,255,.02)}
+.regras h3{font-family:var(--titulo);font-weight:400;font-size:22px;color:var(--ouro);text-transform:uppercase;margin-bottom:10px}
+.regras p,.regras li{font-size:14px;line-height:1.7;color:#e4e6ea}
+.regras ul{list-style:none}
+.regras .obs{color:var(--ouro);font-size:12.5px;line-height:1.5;margin-top:6px}
+
+/* ---------- confrontos ---------- */
+.conf-top{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border-radius:10px;padding:8px 12px}
+.conf-top .tit{font-weight:700;font-size:15px;margin-left:10px}
+.conf-top .dir{margin-left:auto;display:flex;gap:8px}
+.duelos{display:grid;gap:14px;align-content:start;overflow:auto}
+.duelo{border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 14px}
+.duelo .l1{display:flex;justify-content:space-between;font-size:12px;color:var(--cab);margin-bottom:6px}
+.duelo .pil{border-radius:10px;padding:2px 12px;font-weight:700;font-size:11px}
+.duelo .lados{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.duelo .lado{border-radius:8px;padding:10px;text-align:center;background:rgba(255,255,255,.06)}
+.duelo .lado.vence{background:rgba(34,177,76,.24)}
+.duelo .lado .id{font-weight:700;font-size:14px}
+.duelo .lado .nm{font-size:11px;color:var(--sec)}
+.duelo .lado .pc{font-family:var(--titulo);font-size:30px}
+.duelo .vs{font-family:var(--titulo);color:var(--vermelho2);font-size:24px}
+.duelo .l3{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-top:6px}
+.vazio-msg{padding:40px;text-align:center;color:var(--sec);font-size:15px}
+
+/* ---------- avisos ---------- */
+.avisos{position:fixed;right:20px;bottom:40px;width:640px;max-height:60vh;overflow:auto;background:#0e0c10;border:1.5px solid var(--ouro);border-radius:12px;padding:14px 18px;z-index:50;font-size:13px;line-height:1.5}
+.avisos h3{font-family:var(--titulo);font-weight:400;color:var(--ouro);font-size:20px;margin-bottom:8px}
+.avisos li{margin:0 0 6px 18px}
+.avisos .fechar{position:absolute;top:8px;right:10px;background:rgba(255,255,255,.08);border-radius:6px;padding:2px 10px}
+.erro{margin:auto;max-width:720px;text-align:center;font-size:15px;line-height:1.6;background:rgba(194,40,64,.3);border-radius:12px;padding:24px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topo">
+    <div class="lado"><div class="caixa logos"><img src="img/logo-coca-cola-bandeirantes.png" alt="Coca-Cola Bandeirantes"><img src="img/logo-im.png" alt="Inteligência de Mercado"></div></div>
+    <img class="emblema" src="img/emblema-fast-start.png" alt="Incentivo Fast Start">
+    <div class="lado dir"><div class="caixa corte" id="corte">Carregando…</div></div>
+  </header>
+  <nav class="barra">
+    <div class="abas" id="abas" role="tablist"></div>
+    <div class="chaves" id="canais"></div>
+  </nav>
+  <main class="quadro" id="quadro"></main>
+  <footer class="rodape" id="rodape"></footer>
+</div>
+<div class="avisos" id="avisos" hidden></div>
+<script src="xlsx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
