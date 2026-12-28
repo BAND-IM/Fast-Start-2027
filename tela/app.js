@@ -222,7 +222,7 @@ function desenharTabela() {
   const POR = linhasQueCabem(31, 110 + (nivel === 'gc' ? 31 : 0));
   const pg = paginacao(lista.length, POR, nivel === 'rt' ? 'rotas' : nivel === 'sv' ? 'supervisões' : 'gerências', 'pg');
   const pagina = lista.slice(pg.p * POR, pg.p * POR + POR);
-  const wUni = nivel === 'gc' ? 8.6 : 8.2, wFim = [3.8, 2.4, 2.4, 6.4], PESO = [1.3, 1.05, 1.3, 1.0, 1.25, 1.2, 0.65];
+  const wUni = nivel === 'sv' ? 4.6 : 4.0, wFim = [3.6, 2.3, 2.3, 6.0], PESO = [1.2, 1.1, 1.2, 1.05, 1.3, 1.4, 0.75];
   const uPil = (100 - wUni - wFim.reduce((a, b) => a + b, 0)) / (cab.length * PESO.reduce((a, b) => a + b, 0));
   const fmt = nivel === 'rt' ? n1 : n0;
   const cols = `<colgroup><col style="width:${wUni}%">` + PESO.map((w) => `<col style="width:${(w * uPil).toFixed(3)}%">`).join('').repeat(cab.length) + wFim.map((w) => `<col style="width:${w}%">`).join('') + '</colgroup>';
@@ -373,7 +373,7 @@ function desenharDetalhe() {
     + [['gc', 'Gerência'], ['sv', 'Supervisão'], ['rt', 'Rota']].map(([id, t]) => `<button class="op" data-nivel="${id}" aria-pressed="${nv === id}">${t}</button>`).join('')
     + `</div><div class="exp"><span>${esc(S.expMsg)}</span><button data-acao="exportar">Exportar Excel</button></div></div>`;
   const fim = cons ? ['Pts pilares', 'Confronto', 'Pts mês', 'Refri mês', 'Status'] : ['Pts pilares', 'Confronto', 'Pts mês', 'Refri mês'];
-  h += '<div class="tabwrap"><table class="t d"><thead><tr><th class="vazio" style="width:12%"></th>'
+  h += '<div class="tabwrap"><table class="t d"><thead><tr><th class="vazio" style="width:6%"></th>'
     + blocos.map((b) => { const c = COR[b.id] || COR_PADRAO; return `<th colspan="4" class="bloco sep" style="background:${c[0]};color:${c[2]}" title="${esc(b.nome)}">${esc(b.nome)}</th>`; }).join('')
     + `<th colspan="${fim.length}" class="vazio"></th></tr><tr><th class="esq">${nv === 'rt' ? 'Rota' : nv === 'sv' ? 'Supervisão' : 'Gerência'}</th>`
     + blocos.map((b) => { const t = (COR[b.id] || COR_PADRAO)[1]; return ['Meta', 'Real', '%', 'Pts'].map((x, i) => `<th class="${i ? '' : 'sep'}" style="background:${t}">${x}</th>`).join(''); }).join('')
