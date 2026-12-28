@@ -21,6 +21,10 @@ empresa (todos os meses), gerência, supervisor e rota (com busca, filtro de ger
 exportação CSV), e detalhe mês a mês ao clicar numa linha. Não mostra pontos nem ranking: a tela do incentivo é da Karen.
 Atalhos pelo endereço: `#nivel=rotas`, `#nivel=supervisores&detalhe=SV.G1.1`.
 
+A **tela do incentivo** (`tela/index.html`) segue o mockup do Fast Start 2027: abas Rota, Supervisão, Gerência, Ranking,
+Detalhe do mês (com exportação .xlsx), Regras e Confrontos. Ela só mostra o que a API calculou (%, pontos, gatilhos e
+ranking) e não recalcula regra. Localmente: `python scripts\servir.py` e abra http://localhost:8000/tela/. No Pages: `/tela/`.
+
 O `.env` fica em `backend/.env` (modelo em `backend/.env.example`). Nunca envie esse arquivo para o GitHub.
 
 ## Estrutura (e ordem sugerida para estudar)
