@@ -22,8 +22,9 @@ LISTA = {"mes": "202701", "metas": {"R1": 2.1, "R2": 0.7}, "oportunidades": {"R1
 CAMPOS = {"CLIENTE_BASE": "CLI_B", "CLIENTE_FAT": "CLI_F", "PRODUTO_FAT": "PROD", "ORIGEM_FAT": "ORIG"}
 
 
-def venda(cliente, produto=None, origem=None, nf="Acertado", volume=1.0):
-    return {"CLI_F": cliente, "PROD": produto, "ORIG": origem, Col.STATUS_NF: nf, Col.VOLUME: volume}
+def venda(cliente, produto=None, origem=None, nf="Acertado", volume=1.0, pedido=None, hoje=0):
+    return {"CLI_F": cliente, "PROD": produto, "ORIG": origem, Col.STATUS_NF: nf, Col.VOLUME: volume,
+            Col.SITUACAO: pedido, Col.HOJE: hoje}
 
 
 class TestApuracao(unittest.TestCase):
@@ -45,6 +46,17 @@ class TestApuracao(unittest.TestCase):
             [venda("21", origem="ORIGEM B2B"), venda("11", origem="Origem B2B"), venda("21", origem="Vendedor")])
         self.assertEqual(res, {"R1": {"meta": 2.1, "realizado": 1}, "R2": {"meta": 0.7, "realizado": 1}})
         self.assertEqual(avisos, [])
+
+    def test_pedido_sem_nota_vale_menos_cancelado_e_reprovado(self):
+        def feitas(**campos):
+            return self.rodar([venda("11", "1004", **campos)], [])[0]["R1"]["realizado"]
+        so_pedido = {"nf": None, "volume": 0, "hoje": 5}
+        self.assertEqual(feitas(**so_pedido, pedido="Inc. e Exp."), 1)
+        self.assertEqual(feitas(**so_pedido, pedido="Em análise"), 1)
+        for situacao in ("Cancelado", "REPROVADO", "Reprovação crédito"):
+            self.assertEqual(feitas(**so_pedido, pedido=situacao), 0, situacao)
+        self.assertEqual(feitas(nf="Cancelada", pedido="Inc. e Exp."), 0)
+        self.assertEqual(feitas(nf="Em Aberto"), 1)
 
     def test_outra_origem_nao_cumpre_digitalizacao(self):
         res, avisos = self.rodar([venda("11", "1004")], [venda("21", origem="Vendedor")])

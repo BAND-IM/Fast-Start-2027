@@ -10,6 +10,7 @@ Quem gera esse texto é o scripts/preparar_missoes.py.
 Regra: cada par produto x cliente da lista é UMA missão, contada no máximo uma vez.
   - produto: cumprida se o cliente comprou o produto no mês (uma compra basta, qualquer volume);
   - Digitalização: cumprida se o cliente teve compra no mês com origem "Origem B2B".
+  - o pedido já vale, mesmo sem nota; só não valem pedido cancelado/reprovado e nota cancelada.
 Meta da rota = coluna META do FAST START (pode ser fracionada). A rota do cliente vem da base de clientes.
 
 Os avisos vão para o index.json, que é público: só rotas e quantidades, nunca código de cliente.

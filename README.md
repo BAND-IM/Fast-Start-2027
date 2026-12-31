@@ -55,7 +55,8 @@ O `.env` fica em `backend/.env` (modelo em `backend/.env.example`). Nunca envie 
 ## Missões Guiadas (planificador do mês)
 
 Só a aba **FAST START** conta. Cada linha (produto x cliente) é uma missão, cumprida com uma compra do produto no mês;
-Digitalização é cumprida com uma compra de origem "Origem B2B". O motor está em `backend/fast_start/missoes.py`.
+Digitalização é cumprida com uma compra de origem "Origem B2B". O pedido já vale, mesmo sem nota; só não valem pedido
+cancelado ou reprovado e nota cancelada. O motor está em `backend/fast_start/missoes.py`.
 
 **A planilha tem código de cliente e este repositório é público: ela nunca entra no Git.** Todo mês:
 

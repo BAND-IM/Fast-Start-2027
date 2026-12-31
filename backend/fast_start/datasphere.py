@@ -44,6 +44,7 @@ class Col:
     META = "META_VOLUME_Chave_Meta_SAP"
     VOLUME = "FX_VOL_PADRAO_FAT"
     STATUS_NF = "NF_STATUS_Nota_Fiscal"
+    SITUACAO = "SITUACAO_Pedido"                   # situação do pedido ('Inc. e Exp.', cancelado, reprovado...)
     # só para o mês em andamento
     DATA = "DATA_MOVIMENTO"                        # Edm.Date: filtro sem aspas (DATA_MOVIMENTO eq 2026-12-18)
     META_DIA = "META_RECUPERAVEL_ROTA"             # meta do dia da rota
@@ -154,6 +155,7 @@ def buscar(meses: list[str], hoje: date | None = None) -> dict:
 
 
 # ------------------------------------------------------------------ Missões Guiadas
+NAO_VALEM_COMO_COMPRA = ("CANCEL", "REPROV")   # trecho do status da nota ou da situação do pedido
 PRODUTOS_POR_CONSULTA = 40   # divide a lista de produtos para a URL não ficar grande demais
 
 
@@ -164,7 +166,8 @@ def campos_de_missoes_faltando() -> list[str]:
 def buscar_missoes(listas: dict[str, dict]) -> tuple[dict, list[str]]:
     """listas = {mes: lista de missoes.carregar}. Devolve ({mes: {rota: {meta, realizado}}}, avisos).
 
-    Compra = volume faturado > 0 no mês do faturamento, com os mesmos filtros de NF e pedido do realizado.
+    Compra = pedido ou nota do mês com volume > 0; só não vale pedido cancelado/reprovado nem nota cancelada.
+    É mais aberto que o realizado de volume (que exige NF válida e pedido 'Inc. e Exp.'), por decisão do negócio.
     """
     if not listas:
         return {}, []
@@ -172,16 +175,18 @@ def buscar_missoes(listas: dict[str, dict]) -> tuple[dict, list[str]]:
     if faltando:
         return {}, ["Missões Guiadas não apuradas: falta preencher em datasphere.py -> Col: " + ", ".join(faltando)]
 
+    medidas = [Col.STATUS_NF, Col.SITUACAO, Col.VOLUME, Col.HOJE]
     tarefas = {"clientes": (MODELO_BASE, [Col.CLIENTE_BASE, Col.ROTA, Col.QTD_CLIENTES], FILTRO_CLIENTES_ATIVOS)}
     for mes, lista in listas.items():
-        base = todos(igual(Col.MES_FAT, mes), FILTRO_PEDIDOS_VALIDOS)
+        # O pedido ainda sem nota pode ter só o mês da chave da meta: vale qualquer um dos dois
+        base = f"({igual(Col.MES_FAT, mes)} or {igual(Col.MES, mes)})"
         produtos = [p for p in lista["missoes"] if p != missoes.B2B]
         for i in range(0, len(produtos), PRODUTOS_POR_CONSULTA):
             tarefas[f"produto_{mes}_{i}"] = (
-                MODELO_META, [Col.CLIENTE_FAT, Col.PRODUTO_FAT, Col.STATUS_NF, Col.VOLUME],
+                MODELO_META, [Col.CLIENTE_FAT, Col.PRODUTO_FAT, *medidas],
                 todos(base, algum(Col.PRODUTO_FAT, produtos[i:i + PRODUTOS_POR_CONSULTA])))
         if missoes.B2B in lista["missoes"]:
-            tarefas[f"origem_{mes}"] = (MODELO_META, [Col.CLIENTE_FAT, Col.ORIGEM_FAT, Col.STATUS_NF, Col.VOLUME], base)
+            tarefas[f"origem_{mes}"] = (MODELO_META, [Col.CLIENTE_FAT, Col.ORIGEM_FAT, *medidas], base)
     linhas = consultar_varias(tarefas)
 
     rotas, repetidos = missoes.rota_dos_clientes(
@@ -191,6 +196,7 @@ def buscar_missoes(listas: dict[str, dict]) -> tuple[dict, list[str]]:
         avisos.append(f"Missões: {repetidos} clientes ativos com mais de uma rota; vale a de maior quantidade na base")
     for mes, lista in listas.items():
         cumpridas, sem_linhas = set(), []
+        mostrar_status(mes, [l for nome, ls in linhas.items() if nome.startswith(f"produto_{mes}") for l in ls])
         for tipo in ("produto", "origem"):
             do_tipo = [l for nome, ls in linhas.items() if nome.startswith(f"{tipo}_{mes}") for l in ls]
             achou = compras(do_tipo, tipo)
@@ -205,11 +211,26 @@ def buscar_missoes(listas: dict[str, dict]) -> tuple[dict, list[str]]:
     return resultado, avisos
 
 
+def vale_como_compra(l: dict) -> bool:
+    """Tem volume (faturado ou em pedido) e nem o pedido nem a nota estão cancelados ou reprovados."""
+    situacoes = normalizar(l.get(Col.STATUS_NF)) + " " + normalizar(l.get(Col.SITUACAO))
+    return (not any(p in situacoes for p in NAO_VALEM_COMO_COMPRA)
+            and (numero(l.get(Col.VOLUME)) > 0 or numero(l.get(Col.HOJE)) > 0))
+
+
+def mostrar_status(mes: str, linhas: list[dict]) -> None:
+    """Mostra no log os status encontrados e se contam, para conferir a regra (sem cliente nem volume)."""
+    contagem = Counter((str(l.get(Col.STATUS_NF) or "-"), str(l.get(Col.SITUACAO) or "-"), vale_como_compra(l))
+                       for l in linhas)
+    for (nf, pedido, vale), n in contagem.most_common():
+        print(f"Missões {mes}: NF '{nf}' | pedido '{pedido}' -> {'conta' if vale else 'não conta'} ({n} linhas)")
+
+
 def compras(linhas: list[dict], tipo: str) -> set[tuple[str, str]]:
-    """{(produto ou "B2B", cliente)} das linhas com NF válida e volume maior que zero."""
+    """{(produto ou "B2B", cliente)} das linhas que valem como compra."""
     achou = set()
     for l in linhas:
-        if normalizar(l.get(Col.STATUS_NF)) not in STATUS_NF_VALIDOS or numero(l.get(Col.VOLUME)) <= 0:
+        if not vale_como_compra(l):
             continue
         cliente = missoes.codigo(l.get(Col.CLIENTE_FAT))
         if tipo == "produto":
