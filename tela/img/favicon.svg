@@ -1,18 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="7 1 56 56">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="haste" x1="0" x2="1"><stop offset="0" stop-color="#8e939f"/><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#6b707c"/></linearGradient>
-    <radialGradient id="bola" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#8e939f"/></radialGradient>
-    <pattern id="xadrez" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(-8) translate(0 2)">
-      <rect width="20" height="20" fill="#ffffff"/><rect width="10" height="10" fill="#111"/><rect x="10" y="10" width="10" height="10" fill="#111"/>
+    <pattern id="xadrez" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(28) skewX(-10)">
+      <rect width="18" height="18" fill="#fff"/><rect width="9" height="9" fill="#000"/><rect x="9" y="9" width="9" height="9" fill="#000"/>
     </pattern>
-    <!-- bandeira tremulando: borda superior e inferior em onda -->
-    <clipPath id="onda"><path d="M14 9 C24 3, 34 13, 44 8 S58 6, 60 6 L60 36 C56 37, 50 39, 44 40 S24 36, 14 41 Z"/></clipPath>
   </defs>
-  <rect x="10" y="6" width="4.5" height="56" rx="2.2" fill="url(#haste)"/>
-  <circle cx="12.25" cy="6" r="4" fill="url(#bola)"/>
-  <g clip-path="url(#onda)">
-    <rect x="10" y="0" width="54" height="48" fill="url(#xadrez)"/>
-    <path d="M14 9 C24 3, 34 13, 44 8 S58 6, 60 6 L60 36 C56 37, 50 39, 44 40 S24 36, 14 41 Z" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2"/>
-  </g>
-  <path d="M14 9 C24 3, 34 13, 44 8 S58 6, 60 6 L60 36 C56 37, 50 39, 44 40 S24 36, 14 41 Z" fill="none" stroke="#E4002B" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- haste inclinada; o contorno branco fino deixa o ícone visível em aba escura -->
+  <line x1="44" y1="3" x2="58" y2="61" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/>
+  <line x1="44" y1="3" x2="58" y2="61" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+  <path id="b" d="M45 4 C36 2, 26 8, 17 13 C12 16, 7 17, 3 16 L13 50 C18 51, 23 49, 28 45 C36 39, 46 33, 54 37 Z"
+        fill="url(#xadrez)" stroke="#fff" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke"/>
+  <path d="M45 4 C36 2, 26 8, 17 13 C12 16, 7 17, 3 16 L13 50 C18 51, 23 49, 28 45 C36 39, 46 33, 54 37 Z"
+        fill="url(#xadrez)" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
 </svg>
