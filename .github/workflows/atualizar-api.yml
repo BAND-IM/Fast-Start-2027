@@ -40,6 +40,11 @@ jobs:
       DATASPHERE_ASSET: ${{ vars.DATASPHERE_ASSET }}
       DATASPHERE_CLIENT_ID: ${{ secrets.DATASPHERE_CLIENT_ID }}
       DATASPHERE_CLIENT_SECRET: ${{ secrets.DATASPHERE_CLIENT_SECRET }}
+      # Lista de Missões Guiadas do mês, gerada por scripts/preparar_missoes.py (tem código de cliente: só em segredo)
+      MISSOES_202701: ${{ secrets.MISSOES_202701 }}
+      MISSOES_202702: ${{ secrets.MISSOES_202702 }}
+      MISSOES_202703: ${{ secrets.MISSOES_202703 }}
+      MISSOES_202704: ${{ secrets.MISSOES_202704 }}
       PYTHONIOENCODING: utf-8
     steps:
       - uses: actions/checkout@v4

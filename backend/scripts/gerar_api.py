@@ -9,7 +9,7 @@ Uso (de dentro da pasta backend, com o .venv ativo):
 Passo a passo do que acontece:
     1. decide os meses (fechado = mês que já acabou; parcial = mês atual);
     2. busca no Datasphere a estrutura (rota -> SV -> GC) e o meta x realizado de cada mês;
-    3. lê os ajustes manuais (config/);
+    3. lê os ajustes manuais (config/) e apura as Missões Guiadas (fast_start/missoes.py);
     4. calcula pontos, confrontos, gatilhos e ranking;
     5. grava os JSONs em api/v1/.
 """
@@ -22,7 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # deixa importar conexao/ e fast_start/
 sys.stdout.reconfigure(encoding="utf-8")
 
-from fast_start import calculo, datasphere, regras, saida  # noqa: E402
+from fast_start import calculo, datasphere, missoes, regras, saida  # noqa: E402
 
 BRASILIA = timezone(timedelta(hours=-3))
 
@@ -50,9 +50,14 @@ def main() -> None:
     dados = datasphere.buscar(list(situacao), agora.date())
     print(f"Datasphere: {len(dados['estrutura'])} rotas em {time.time() - inicio:.1f}s")
 
-    resultado = calculo.calcular(dados["estrutura"], dados["volumes"], saida.ler_ajustes(), situacao,
-                                 dados["mes_do_dia"])
-    avisos = resultado["avisos"]
+    ajustes = saida.ler_ajustes()
+    listas = {m: lista for m in situacao if (lista := missoes.carregar(m))}
+    apuradas, avisos_missoes = datasphere.buscar_missoes(listas)
+    for mes, rotas in apuradas.items():     # o que estiver à mão em config/missoes.json vale mais que o apurado
+        ajustes["missoes"][mes] = {**rotas, **ajustes["missoes"].get(mes, {})}
+
+    resultado = calculo.calcular(dados["estrutura"], dados["volumes"], ajustes, situacao, dados["mes_do_dia"])
+    avisos = resultado["avisos"] + avisos_missoes
     arquivos = saida.montar_arquivos(resultado, situacao, agora, avisos)
     pasta = saida.gravar(arquivos, Path(a.saida))
 

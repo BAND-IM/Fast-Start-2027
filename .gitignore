@@ -1,5 +1,8 @@
 # segredos
 .env
+# planificador e listas de missões (têm código de cliente)
+backend/privado/
+*.xlsx
 # ambiente virtual e cache do Python
 .venv/
 __pycache__/

@@ -48,9 +48,23 @@ O `.env` fica em `backend/.env` (modelo em `backend/.env.example`). Nunca envie 
 | Arquivo | Para quê |
 |---|---|
 | `canais.json` | Canal (Mista/Segmentada) de cada rota e, se precisar, de um SV. Importado do Incentivo-Q4 por `scripts/importar_canais_q4.py` |
-| `missoes.json` | Meta e realizado de Missões Guiadas (quantidade de missões) por rota e mês: `{"202701": {"111": {"meta": 35, "realizado": 30}}}`. A meta pode ser fracionada (ex.: 24.5). Também aceita só o % pronto (`100.0`). Sem realizado, o pilar não pontua. Só totais por rota: nunca coloque código de cliente aqui |
+| `missoes.json` | Meta e realizado de Missões Guiadas (quantidade de missões) por rota e mês: `{"202701": {"111": {"meta": 35, "realizado": 30}}}`. Só para corrigir uma rota à mão: o normal é a apuração automática (seção abaixo), e o que estiver aqui vale mais que ela. A meta pode ser fracionada (ex.: 24.5). Também aceita só o % pronto (`100.0`). Sem realizado, o pilar não pontua. Só totais por rota: nunca coloque código de cliente aqui |
 | `confrontos.json` | `[{"mes": "202701", "desafiante": "SV.G1.1", "desafiado": "SV.PA.4", "pilar": "sucos"}]` (GC: `"G1"`, `"AT"`...) |
 | `pilares.json` | Troca de pilares de um cargo num mês: `{"202702": {"consultor_mista": ["sabores", "retornaveis", "sucos", "powerade", "missoes"]}}` |
+
+## Missões Guiadas (planificador do mês)
+
+Só a aba **FAST START** conta. Cada linha (produto x cliente) é uma missão, cumprida com uma compra do produto no mês;
+Digitalização é cumprida com uma compra de origem "Origem B2B". O motor está em `backend/fast_start/missoes.py`.
+
+**A planilha tem código de cliente e este repositório é público: ela nunca entra no Git.** Todo mês:
+
+1. `python scripts\preparar_missoes.py "C:\caminho\Planificador.xlsx" 202701` grava `backend/privado/missoes_202701.txt` (fora do Git).
+2. No GitHub, crie o segredo `MISSOES_202701` com o conteúdo desse arquivo.
+3. Rode "Atualizar API" e confira os `avisos` do `index.json`: rota com quantidade diferente do planificador aparece lá.
+
+Só na primeira vez: preencher em `backend/fast_start/datasphere.py` → `Col` os nomes técnicos de `CLIENTE_BASE`,
+`CLIENTE_FAT`, `PRODUTO_FAT` e `ORIGEM_FAT` (`scripts/listar_campos.py` lista as colunas). Sem eles, o pilar fica "sem dados".
 
 ## Regras de volume (iguais ao SAC e ao Incentivo-Q4)
 
@@ -65,4 +79,4 @@ O `.env` fica em `backend/.env` (modelo em `backend/.env.example`). Nunca envie 
 3. **Rotas sem canal:** somam no SV e no GC, mas não pontuam como consultor.
 4. **Confrontos:** os +5 só contam depois que o mês fecha. Quem perde não perde pontos. Em caso de empate, ninguém ganha.
 5. **Meses e estrutura:** um mês passado é tratado como "fechado". A estrutura (rota -> SV -> GC) é sempre a de hoje.
-6. **Fontes ainda pendentes:** Missões Guiadas ainda não têm fonte (por enquanto vêm do `config/missoes.json`). Os valores dos prêmios de SV e consultor estão "a definir".
+6. **Fontes ainda pendentes:** Missões Guiadas dependem dos nomes dos campos no Datasphere (ver a seção Missões Guiadas). Os valores dos prêmios de SV e consultor estão "a definir".

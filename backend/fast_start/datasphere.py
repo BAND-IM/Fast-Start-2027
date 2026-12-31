@@ -22,7 +22,7 @@ from datetime import date
 
 from conexao.odata import algum, consultar_varias, igual, todos
 
-from . import regras
+from . import missoes, regras
 
 MODELO_BASE = "AM_BND_BASE_CLIENTE"
 MODELO_META = "AM_FAT_BND_ANALISE_META"
@@ -50,6 +50,12 @@ class Col:
     HOJE = "FX_VOL_PADRAO_WF_ONLINE"               # volume dos pedidos de hoje
     MES_FAT = "ANOMES_REF"                         # mês e agrupador do faturamento (a meta do dia é lida por eles,
     AGRUPADOR_FAT = "DS_AGRUPADOR_Agrupador_Prod"  # como no Incentivo-Q4), com a rota da meta
+    # Missões Guiadas. PREENCHER com o nome técnico (scripts/listar_campos.py mostra os nomes das colunas).
+    # Enquanto algum for None, as missões não são apuradas e o pilar fica "sem_dados".
+    CLIENTE_BASE = None                            # AM_BND_BASE_CLIENTE: código do cliente
+    CLIENTE_FAT = None                             # AM_FAT_BND_ANALISE_META: código do cliente
+    PRODUTO_FAT = None                             # AM_FAT_BND_ANALISE_META: código do produto (SKU)
+    ORIGEM_FAT = None                              # AM_FAT_BND_ANALISE_META: origem do pedido ("Origem B2B")
 
 
 FILTRO_CLIENTES_ATIVOS = "FL_CORRENTE eq 'S' and STATUS_CLIENTE eq 'Ativo'"
@@ -145,6 +151,72 @@ def buscar(meses: list[str], hoje: date | None = None) -> dict:
         somar_do_dia(volumes[em_andamento], linhas["meta_dia"], Col.AGRUPADOR_FAT, Col.META_DIA, "meta_dia")
         somar_do_dia(volumes[em_andamento], linhas["hoje"], Col.AGRUPADOR, Col.HOJE, "hoje")
     return {"estrutura": montar_estrutura(linhas["estrutura"]), "volumes": volumes, "mes_do_dia": em_andamento}
+
+
+# ------------------------------------------------------------------ Missões Guiadas
+PRODUTOS_POR_CONSULTA = 40   # divide a lista de produtos para a URL não ficar grande demais
+
+
+def campos_de_missoes_faltando() -> list[str]:
+    return [c for c in ("CLIENTE_BASE", "CLIENTE_FAT", "PRODUTO_FAT", "ORIGEM_FAT") if not getattr(Col, c)]
+
+
+def buscar_missoes(listas: dict[str, dict]) -> tuple[dict, list[str]]:
+    """listas = {mes: lista de missoes.carregar}. Devolve ({mes: {rota: {meta, realizado}}}, avisos).
+
+    Compra = volume faturado > 0 no mês do faturamento, com os mesmos filtros de NF e pedido do realizado.
+    """
+    if not listas:
+        return {}, []
+    faltando = campos_de_missoes_faltando()
+    if faltando:
+        return {}, ["Missões Guiadas não apuradas: falta preencher em datasphere.py -> Col: " + ", ".join(faltando)]
+
+    tarefas = {"clientes": (MODELO_BASE, [Col.CLIENTE_BASE, Col.ROTA, Col.QTD_CLIENTES], FILTRO_CLIENTES_ATIVOS)}
+    for mes, lista in listas.items():
+        base = todos(igual(Col.MES_FAT, mes), FILTRO_PEDIDOS_VALIDOS)
+        produtos = [p for p in lista["missoes"] if p != missoes.B2B]
+        for i in range(0, len(produtos), PRODUTOS_POR_CONSULTA):
+            tarefas[f"produto_{mes}_{i}"] = (
+                MODELO_META, [Col.CLIENTE_FAT, Col.PRODUTO_FAT, Col.STATUS_NF, Col.VOLUME],
+                todos(base, algum(Col.PRODUTO_FAT, produtos[i:i + PRODUTOS_POR_CONSULTA])))
+        if missoes.B2B in lista["missoes"]:
+            tarefas[f"origem_{mes}"] = (MODELO_META, [Col.CLIENTE_FAT, Col.ORIGEM_FAT, Col.STATUS_NF, Col.VOLUME], base)
+    linhas = consultar_varias(tarefas)
+
+    rotas, repetidos = missoes.rota_dos_clientes(
+        [(l.get(Col.CLIENTE_BASE), l.get(Col.ROTA), numero(l.get(Col.QTD_CLIENTES))) for l in linhas["clientes"]])
+    resultado, avisos = {}, []
+    if repetidos:
+        avisos.append(f"Missões: {repetidos} clientes ativos com mais de uma rota; vale a de maior quantidade na base")
+    for mes, lista in listas.items():
+        cumpridas, sem_linhas = set(), []
+        for tipo in ("produto", "origem"):
+            do_tipo = [l for nome, ls in linhas.items() if nome.startswith(f"{tipo}_{mes}") for l in ls]
+            achou = compras(do_tipo, tipo)
+            cumpridas |= achou
+            if not achou:
+                sem_linhas.append("produto" if tipo == "produto" else "Digitalização (B2B)")
+        if sem_linhas:
+            avisos.append(f"Missões {mes}: nenhuma compra encontrada para {' e '.join(sem_linhas)}; "
+                          "se o mês já tem vendas, confira os campos e o formato dos códigos")
+        resultado[mes], av = missoes.apurar(lista, rotas, cumpridas)
+        avisos += av
+    return resultado, avisos
+
+
+def compras(linhas: list[dict], tipo: str) -> set[tuple[str, str]]:
+    """{(produto ou "B2B", cliente)} das linhas com NF válida e volume maior que zero."""
+    achou = set()
+    for l in linhas:
+        if normalizar(l.get(Col.STATUS_NF)) not in STATUS_NF_VALIDOS or numero(l.get(Col.VOLUME)) <= 0:
+            continue
+        cliente = missoes.codigo(l.get(Col.CLIENTE_FAT))
+        if tipo == "produto":
+            achou.add((missoes.codigo(l.get(Col.PRODUTO_FAT)), cliente))
+        elif normalizar(l.get(Col.ORIGEM_FAT)) == missoes.ORIGEM_B2B:
+            achou.add((missoes.B2B, cliente))
+    return achou
 
 
 # ------------------------------------------------------------------ montagem
