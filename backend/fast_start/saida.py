@@ -3,7 +3,7 @@ saida.py — Lê os ajustes manuais (pasta config/) e grava a API (pasta api/v1/
 
 Ajustes manuais (editados por pessoas, sem mexer no código):
   config/canais.json      canal de cada rota e, se precisar, de um SV   {"rotas": {"111": "Mista"}, "supervisores": {"SV.AN.1": "Segmentada"}}
-  config/missoes.json     % de Missões Guiadas por rota e mês           {"202701": {"111": 100.0}}
+  config/missoes.json     meta e realizado de Missões por rota e mês    {"202701": {"111": {"meta": 35, "realizado": 30}}}
   config/confrontos.json  confrontos do mês                             [{"mes": "202701", "desafiante": "SV.G1.1", "desafiado": "SV.PA.4", "pilar": "sucos"}]
   config/pilares.json     troca de pilares de um cargo num mês          {"202702": {"consultor_mista": ["sabores", ...]}}
 """

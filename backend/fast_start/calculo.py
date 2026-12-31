@@ -49,6 +49,22 @@ def bloco(meta, realizado) -> dict:
             "pct": percentual(meta, realizado)}
 
 
+def bloco_missoes(valor) -> tuple[dict, str]:
+    """(bloco, situação) de Missões Guiadas de uma rota, a partir do config/missoes.json.
+
+    Aceita {"meta": 24.5, "realizado": 24} (o % é calculado aqui, com a meta fracionada, sem arredondar)
+    ou só o % pronto (100.0). Sem realizado informado não há o que medir: "sem_dados", não pontua.
+    """
+    if valor is None:
+        return {"meta": None, "realizado": None, "pct": None}, "sem_dados"
+    if not isinstance(valor, dict):
+        return {"meta": None, "realizado": None, "pct": float(valor)}, "ok"
+    b = bloco(valor.get("meta"), valor.get("realizado"))
+    if b["realizado"] is None:
+        return b, "sem_dados"
+    return b, "ok" if b["pct"] is not None else "sem_meta"
+
+
 def somar_exato(volumes_mes: dict, rotas: list[str], pilar: str, campo: str) -> Decimal:
     return sum((dec(volumes_mes.get(r, {}).get(pilar, {}).get(campo, 0.0)) for r in rotas), Decimal(0))
 
@@ -135,9 +151,7 @@ def calcular_mes(p: dict, mes: str, volumes_mes: dict, ajustes: dict) -> dict:
 
     for pid in pilares_do_cargo(p["cargo"], mes, ajustes, p["gc"]):
         if pid == "missoes":
-            pct = ajustes.get("missoes", {}).get(mes, {}).get(p["id"])
-            b = {"meta": None, "realizado": None, "pct": None if pct is None else float(pct)}
-            situacao = "ok" if pct is not None else "sem_dados"
+            b, situacao = bloco_missoes(ajustes.get("missoes", {}).get(mes, {}).get(p["id"]))
         else:
             b = somar(volumes_mes, p["rotas"], pid)
             situacao = "ok" if b["pct"] is not None else "sem_meta"

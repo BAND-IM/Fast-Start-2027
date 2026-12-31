@@ -83,6 +83,19 @@ class TestCalculo(unittest.TestCase):
         self.assertEqual(mes["pontos"], 17)
         self.assertTrue(mes["elegivel"])
 
+    def test_missoes_com_meta_e_realizado(self):
+        def pilar(valor):
+            res = self.rodar({"202701": volumes_iguais({"R1": 101, "R2": 50, "R3": 92, "R4": 110})},
+                             missoes={"202701": {"R1": valor}})
+            m = self.pessoa(res, "R1")["meses"]["202701"]["pilares"]["missoes"]
+            return m["meta"], m["realizado"], m["pontos"], m["situacao"]
+        # Meta fracionada, sem arredondar: 24 de 24,5 = 97,95...% (2 pontos), e não 100%
+        self.assertEqual(pilar({"meta": 24.5, "realizado": 24}), (24.5, 24.0, 2, "ok"))
+        self.assertEqual(pilar({"meta": 35, "realizado": 35}), (35.0, 35.0, 3, "ok"))
+        self.assertEqual(pilar({"meta": 35, "realizado": 0}), (35.0, 0.0, 0, "ok"))
+        self.assertEqual(pilar({"meta": 35}), (35.0, None, 0, "sem_dados"))
+        self.assertEqual(pilar({"meta": None, "realizado": 3}), (None, 3.0, 0, "sem_meta"))
+
     def test_sv_soma_as_rotas_da_mesa(self):
         res = self.rodar({"202701": {"R1": {"sabores": vol(100, 120)}, "R2": {"sabores": vol(300, 240)}}})
         sabores = self.pessoa(res, "SV.G1.1")["meses"]["202701"]["pilares"]["sabores"]
