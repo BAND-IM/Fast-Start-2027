@@ -48,7 +48,7 @@ O `.env` fica em `backend/.env` (modelo em `backend/.env.example`). Nunca envie 
 | Arquivo | Para quê |
 |---|---|
 | `canais.json` | Canal (Mista/Segmentada) de cada rota e, se precisar, de um SV. Importado do Incentivo-Q4 por `scripts/importar_canais_q4.py` |
-| `missoes.json` | % de Missões Guiadas por rota e mês: `{"202701": {"111": 100.0}}`. Sem dado, o pilar não pontua |
+| `missoes.json` | Meta e realizado de Missões Guiadas (quantidade de missões) por rota e mês: `{"202701": {"111": {"meta": 35, "realizado": 30}}}`. A meta pode ser fracionada (ex.: 24.5). Também aceita só o % pronto (`100.0`). Sem realizado, o pilar não pontua. Só totais por rota: nunca coloque código de cliente aqui |
 | `confrontos.json` | `[{"mes": "202701", "desafiante": "SV.G1.1", "desafiado": "SV.PA.4", "pilar": "sucos"}]` (GC: `"G1"`, `"AT"`...) |
 | `pilares.json` | Troca de pilares de um cargo num mês: `{"202702": {"consultor_mista": ["sabores", "retornaveis", "sucos", "powerade", "missoes"]}}` |
 
